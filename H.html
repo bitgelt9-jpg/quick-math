@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1422">
+<title>QUICK MATH</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(155deg,#e9eee7,#dce7df);color:#34443b;display:flex;justify-content:center;align-items:flex-start;padding:8px;overflow-x:hidden;overflow-y:auto}
+main{width:min(100%,450px);background:#f3f5ef;border:1px solid #c8d4c8;border-radius:22px;padding:14px;box-shadow:0 20px 60px #0005;margin:auto 0;min-height:min-content}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:22px;margin:0}.pill{background:#d7e5d9;color:#405849;padding:6px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 9px}
+.stat{background:#e3ebe3;border-radius:12px;padding:8px;text-align:center}.stat small{display:block;color:#718174;font-size:10px;margin-bottom:3px}.stat strong{font-size:21px;font-variant-numeric:tabular-nums}
+.timerline{display:flex;justify-content:space-between;align-items:center;color:#cbd5e1;font-size:12px;margin:0 2px 5px}
+#duration{display:block;width:100%;height:39px;padding:7px 10px!important;margin-bottom:8px!important;border-radius:11px;font-size:19px!important}
+.timer{height:7px;background:#334155;border-radius:99px;overflow:hidden;margin-bottom:9px}#bar{height:100%;width:100%;background:#a9c4ad;transition:width .08s linear}
+.question{background:#e3ebe3;border-radius:16px;padding:18px 8px;text-align:center;margin-bottom:9px;min-height:105px;display:flex;flex-direction:column;justify-content:center}
+.question small{color:#718174}#problem{font-size:clamp(27px,8vw,39px);font-weight:850;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+input{width:100%;height:49px;padding:10px 12px;border-radius:12px;border:2px solid #475569;background:#fbfcf8;color:#34443b;font-size:24px;text-align:center;font-weight:750;outline:none}
+input:focus{border-color:#91ad99;scroll-margin:18px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.keypad button{height:43px;padding:6px;background:#d2dfd3;color:#34443b;font-size:20px;border:1px solid #475569}
+.keypad button.action{background:#c4d5c6;font-size:14px}
+.keypad button:active{transform:scale(.97);background:#9bbba1}
+button{border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:800;cursor:pointer}
+#submit{width:100%;background:#a9c4ad;color:#263c30;margin-top:7px}#start{width:100%;background:#a9c4ad;color:#052e16;margin-top:7px}
+button:disabled{opacity:.45;cursor:default}#feedback{min-height:19px;text-align:center;font-weight:750;margin:5px 0 0;font-size:13px}
+.note{text-align:center;color:#718174;font-size:10px;line-height:1.3;margin-top:7px}
+#summaryBox{display:none;text-align:center;background:#e3ebe3;border-radius:12px;padding:8px;margin-top:7px}
+@media (max-height:760px){main{padding:10px}.stats{margin:7px 0}.question{min-height:88px;padding:12px 6px}.note{display:none}#duration{height:34px}#submit,#start{padding:9px}.stat{padding:6px}}
+
+/* QUICK MATH: requested navy, cyan and warm-yellow theme */
+:root{color-scheme:dark}
+body{background:linear-gradient(155deg,#0b1422,#172b43)!important;color:#f3f6fb!important}
+main{background:#1e2b40!important;border-color:#34465e!important}
+.pill{background:#15566b!important;color:#a8ecf5!important}
+.stat{background:#101a30!important}
+.stat small,.question small,.note{color:#9aa9bf!important}
+.timerline{color:#c5cfdd!important}
+#duration{background:#87909d!important;color:#172337!important;border-color:#526176!important}
+.timer{background:#34445a!important}
+#bar{background:#20bf69!important}
+.question{background:#101a30!important}
+#problem{color:#f4f6fb!important}
+#answer{background:#f4f6f8!important;color:#172337!important;border-color:#35b8eb!important}
+#answer::placeholder{color:#a0a5aa!important}
+.keypad button{background:#34465f!important;color:#f4f6fb!important;border-color:#465a75!important}
+.keypad button.action{background:#46556c!important;color:#f4f6fb!important}
+.keypad button:active{background:#247c9b!important}
+#submit{background:#35b8eb!important;color:#07324b!important}
+#start{background:#22bd70!important;color:#062b20!important}
+#pause{background:#ffc21c!important;color:#4a3200!important}
+#feedback{color:#f3f6fb}
+#summaryBox{background:#101a30!important;color:#f3f6fb!important}
+
+
+html, body, button, input { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>⚡ QUICK MATH</h1><span class="pill">ENDLESS MODE</span></header>
+<section class="stats">
+ <div class="stat"><small>Бодлогын цаг</small><strong id="time">30.0</strong></div>
+ <div class="stat"><small>Оноо</small><strong id="score">0</strong></div>
+ <div class="stat"><small>Алдаа</small><strong id="wrong">0</strong></div>
+</section>
+<div id="durationSettings">
+ <div class="timerline"><label for="duration" style="color:#cbd5e1">Нэг бодлогын хугацаа (секунд)</label><span id="level">2–5 оронтой</span></div>
+ <input id="duration" type="number" inputmode="numeric" min="1" max="3600" value="30" aria-label="Нэг бодлогын хугацаа секундээр" style="margin-bottom:14px;font-size:20px;padding:12px" >
+ <div class="timerline"><label for="minDigits" style="color:#cbd5e1">Хамгийн бага орон</label><span>1–8</span></div>
+ <input id="minDigits" type="number" inputmode="numeric" min="1" max="8" value="2" aria-label="Хамгийн бага орон" style="margin-bottom:8px;font-size:20px;padding:12px">
+ <div class="timerline"><label for="maxDigits" style="color:#cbd5e1">Хамгийн их орон</label><span>1–8</span></div>
+ <input id="maxDigits" type="number" inputmode="numeric" min="1" max="8" value="5" aria-label="Хамгийн их орон" style="margin-bottom:10px;font-size:20px;padding:12px">
+</div>
+<div class="timer"><div id="bar"></div></div>
+<button id="pause" disabled style="width:100%;background:#d9cda8;color:#4b432c;margin:0 0 9px;padding:8px;font-size:13px">⏸ Түр зогсоох</button>
+<section class="question">
+ <small id="status">Эхлэхэд бэлэн үү?</small>
+ <div id="problem">Тоо бодох<br>сорилт</div>
+</section>
+<div id="correctLabel" style="display:none;text-align:center;font-size:20px;font-weight:850;color:#f3b4ad;margin:8px 0 5px"></div>
+ <input id="answer" type="text" inputmode="none" autocomplete="off" placeholder="Тоон товчоор хариулна" readonly disabled>
+<div class="keypad" id="keypad">
+ <button type="button" data-key="1" disabled>1</button><button type="button" data-key="2" disabled>2</button><button type="button" data-key="3" disabled>3</button>
+ <button type="button" data-key="4" disabled>4</button><button type="button" data-key="5" disabled>5</button><button type="button" data-key="6" disabled>6</button>
+ <button type="button" data-key="7" disabled>7</button><button type="button" data-key="8" disabled>8</button><button type="button" data-key="9" disabled>9</button>
+ <button type="button" class="action" data-key="clear" disabled>Цэвэрлэх</button><button type="button" data-key="0" disabled>0</button><button type="button" class="action" data-key="back" disabled>⌫</button>
+</div>
+<button id="submit" disabled>Хариулах ↵</button>
+<button id="nextQuestion" style="display:none;width:100%;margin-top:8px;background:#ffc21c;color:#4a3200" type="button">Дараагийн бодлого →</button>
+ <button id="restartGame" style="display:none;width:100%;margin-top:8px;background:#22c7df;color:#062b3b" type="button">Тоглоомыг дахин эхлүүлэх ↻</button>
+<div id="feedback" aria-live="polite"></div>
+<div id="summaryBox"></div>
+<button id="start">Тоглоом эхлүүлэх</button>
+<div class="note">Тоглоом нийт хугацаагүй. Бодлого бүрийн хугацаа болон тооны орны хязгаарыг өөрөө тохируулна.</div>
+</main>
+<script>
+let score=0,wrong=0,started=false,paused=false,deadline=0,pausedRemaining=0,timer=null,current=null,best=Number(localStorage.getItem('quickMathBestEndless')||0),timeoutCount=0,duration=30,minDigitCount=2,maxDigitCount=5;
+const $=id=>document.getElementById(id);
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function makeQuestion(){
+ const digits=randInt(minDigitCount,maxDigitCount);
+ const min=digits===1?0:10**(digits-1);
+ const max=10**digits-1;
+ let a=randInt(min,max),b=randInt(min,max);
+ const add=Math.random()<.5;
+ if(!add && b>a)[a,b]=[b,a];
+ current={answer:add?a+b:a-b,op:add?'+':'−'};
+ $('problem').textContent=`${a.toLocaleString('en-US')} ${current.op} ${b.toLocaleString('en-US')} = ?`;
+}
+function showNext(message='',color='#4ade80'){
+ if(!started)return;
+ $('feedback').textContent=message;$('feedback').style.color=color;
+ $('feedback').style.fontSize='13px';$('feedback').style.fontWeight='750';
+ $('correctLabel').style.display='none';
+ $('nextQuestion').style.display='none';
+ $('restartGame').style.display='none';
+ makeQuestion();$('answer').value='';deadline=Date.now()+duration*1000;
+ $('time').textContent=duration.toFixed(1);$('bar').style.width='100%';$('bar').style.background='#22c55e';
+ $('answer').disabled=paused;
+ $('submit').disabled=paused;
+ document.querySelectorAll('#keypad button').forEach(b=>b.disabled=paused);
+ $('pause').disabled=false;
+ $('answer').focus();
+}
+function update(){
+ if(!started || paused)return;
+ const remaining=Math.max(0,(deadline-Date.now())/1000);
+ $('time').textContent=remaining.toFixed(1);
+ $('bar').style.width=(remaining/duration*100)+'%';
+ $('bar').style.background=remaining<8?'#ef4444':remaining<15?'#f59e0b':'#22c55e';
+ if(remaining<=0){timeoutCount++;$('wrong').textContent=wrong+timeoutCount;showNext('⏰ Хугацаа дууслаа — дараагийн бодлого!','#fbbf24');}
+}
+function start(){
+ clearInterval(timer);const chosen=Number($('duration').value),chosenMin=Number($('minDigits').value),chosenMax=Number($('maxDigits').value);
+ if(!Number.isFinite(chosen)||chosen<1||chosen>3600){$('feedback').textContent='Хугацааг 1–3600 секундээр оруулна уу.';$('feedback').style.color='#fca5a5';return;}
+ if(!Number.isInteger(chosenMin)||!Number.isInteger(chosenMax)||chosenMin<1||chosenMax>8||chosenMin>chosenMax){$('feedback').textContent='Оронгийн утга 1–8 байх бөгөөд хамгийн бага нь хамгийн ихээсээ ихгүй байна.';$('feedback').style.color='#fca5a5';return;}
+ duration=Math.floor(chosen);minDigitCount=chosenMin;maxDigitCount=chosenMax;$('duration').disabled=true;$('minDigits').disabled=true;$('maxDigits').disabled=true;score=0;wrong=0;timeoutCount=0;started=true;
+ $('score').textContent='0';$('wrong').textContent='0';$('summaryBox').style.display='none';
+ paused=false;pausedRemaining=0;
+ $('durationSettings').style.display='none';
+ $('answer').disabled=false;$('submit').disabled=false;
+ document.querySelectorAll('#keypad button').forEach(b=>b.disabled=false);
+ $('pause').disabled=false;
+ $('pause').textContent='⏸ Түр зогсоох';$('start').style.display='none';
+ $('status').textContent='Хурдан бодоорой!';showNext();
+ timer=setInterval(update,60);
+}
+function submit(){
+ if(!started || paused)return;const raw=$('answer').value.trim();if(raw==='')return;
+ if(Number(raw)===current.answer){
+   score++;$('score').textContent=score;
+   showNext('Зөв! +1 🎉','#4ade80');
+ }else{
+   wrong++;$('wrong').textContent=wrong+timeoutCount;
+   const correctAnswer=current.answer.toLocaleString('en-US');
+   paused=true;
+   $('pause').disabled=true;
+   $('answer').disabled=true;$('submit').disabled=true;
+   document.querySelectorAll('#keypad button').forEach(b=>b.disabled=true);
+   $('correctLabel').textContent='Зөв хариулт: '+correctAnswer;
+   $('correctLabel').style.display='block';
+   $('feedback').textContent='';
+
+   $('answer').style.color='#102033';
+   $('answer').style.fontWeight='850';
+   $('nextQuestion').style.display='block';
+   $('restartGame').style.display='block';
+   $('status').textContent='';
+
+ }
+}
+function togglePause(){
+ if(!started)return;
+ if(!paused){
+   pausedRemaining=Math.max(0,deadline-Date.now());
+   paused=true;
+   $('time').textContent=(pausedRemaining/1000).toFixed(1);
+   $('status').textContent='Түр зогсоосон';
+   $('pause').textContent='▶ Үргэлжлүүлэх';
+   $('answer').disabled=true;$('submit').disabled=true;
+   document.querySelectorAll('#keypad button').forEach(b=>b.disabled=true);
+   $('feedback').textContent='⏸ Цаг түр зогслоо';$('feedback').style.color='#fbbf24';
+ }else{
+   paused=false;deadline=Date.now()+pausedRemaining;
+   $('status').textContent='Хурдан бодоорой!';
+   $('pause').textContent='⏸ Түр зогсоох';
+   $('answer').disabled=false;$('submit').disabled=false;
+   document.querySelectorAll('#keypad button').forEach(b=>b.disabled=false);
+   $('feedback').textContent='';
+   $('answer').focus();
+ }
+}
+$('start').addEventListener('click',start);$('submit').addEventListener('click',submit);
+$('restartGame').addEventListener('click',()=>{ if(!started)return; start(); });
+$('nextQuestion').addEventListener('click',()=>{
+ if(!started)return;
+ paused=false;$('pause').disabled=false;
+ showNext('Дараагийн бодлого','#9aa9bf');
+});
+$('pause').addEventListener('click',togglePause);
+document.querySelectorAll('#keypad button').forEach(button=>{
+ button.addEventListener('click',()=>{
+   if(!started || paused)return;
+   const key=button.dataset.key;
+   if(key==='clear') $('answer').value=$('answer').value.slice(0,-1);
+   else if(key==='back') $('answer').value=$('answer').value.slice(0,-1);
+   else if($('answer').value.length<8) $('answer').value += key;
+ });
+});
+</script>
+</body>
+</html>
